@@ -4,6 +4,20 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### 本地配置与凭据（不入库）###
+# 本地数据库连接、密码等放这里，由 application.properties 的 spring.profiles.include 加载
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+**/*.local.properties
+**/.env
+**/.env.*
+!**/.env.example
+
+### 本地 H2 文件数据库 ###
+*.mv.db
+*.trace.db
+/data/
+
 ### STS ###
 .apt_generated
 .classpath
