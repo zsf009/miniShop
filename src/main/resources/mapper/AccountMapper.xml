@@ -3,28 +3,27 @@
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <!--
-  用户表 SQL。
+  账号表 SQL。
   参数一律用 #{}，禁止 ${}；列名到驼峰字段的映射靠全局
   mybatis.configuration.map-underscore-to-camel-case=true，不写 resultMap。
 -->
-<mapper namespace="com.example.demo.mapper.UserMapper">
+<mapper namespace="com.example.demo.mapper.AccountMapper">
 
     <sql id="columns">
-        id, name, email, created_at, updated_at
+        id, account_name, password, role, created_at, updated_at
     </sql>
 
-    <select id="selectList" resultType="com.example.demo.model.entity.User">
+    <select id="selectByAccountName" resultType="com.example.demo.model.entity.Account">
         SELECT
         <include refid="columns"/>
-        FROM `user`
-        ORDER BY id
-        LIMIT #{offset}, #{size}
+        FROM `account`
+        WHERE account_name = #{accountName}
     </select>
 
-    <select id="selectById" resultType="com.example.demo.model.entity.User">
+    <select id="selectById" resultType="com.example.demo.model.entity.Account">
         SELECT
         <include refid="columns"/>
-        FROM `user`
+        FROM `account`
         WHERE id = #{id}
     </select>
 

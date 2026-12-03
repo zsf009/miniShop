@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
         return Result.error(405, "请求方法不支持");
     }
 
-    /** 路径参数或查询参数类型转换失败（如 /api/users/abc） */
+    /** 路径参数或查询参数类型转换失败（如 /api/owners/abc/stall） */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public Result<Void> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
         log.warn("参数类型不匹配: name={}, value={}", e.getName(), e.getValue());
