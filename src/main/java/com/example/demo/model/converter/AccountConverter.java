@@ -20,11 +20,12 @@ public class AccountConverter {
      * 密码字段不参与转换，因此不可能随响应泄露。
      *
      * @param account 账号实体，为 null 时返回 null
+     * @param token   已签发的 JWT，由 Service 传入；Converter 不负责签发
      */
-    public static SessionDTO toSessionDTO(Account account) {
+    public static SessionDTO toSessionDTO(Account account, String token) {
         if (account == null) {
             return null;
         }
-        return new SessionDTO(account.getId(), account.getAccountName(), account.getRole());
+        return new SessionDTO(account.getId(), account.getAccountName(), account.getRole(), token);
     }
 }

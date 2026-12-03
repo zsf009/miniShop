@@ -6,6 +6,7 @@ import com.example.demo.model.converter.AccountConverter;
 import com.example.demo.model.dto.LoginRequest;
 import com.example.demo.model.dto.SessionDTO;
 import com.example.demo.model.entity.Account;
+import com.example.demo.security.JwtService;
 import com.example.demo.service.AuthService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 登录 Service 实现类。
+ *
+ * <p>校验通过后签发 JWT，服务端不保存会话状态。
  *
  * <p>⚠️ 本期为固定账号 + 明文密码，**上线前必须替换的两处**：
  * <ol>
@@ -31,9 +34,11 @@ public class AuthServiceImpl implements AuthService {
     private static final String CREDENTIAL_ERROR = "账号或密码错误";
 
     private final AccountMapper accountMapper;
+    private final JwtService jwtService;
 
-    public AuthServiceImpl(AccountMapper accountMapper) {
+    public AuthServiceImpl(AccountMapper accountMapper, JwtService jwtService) {
         this.accountMapper = accountMapper;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -77,6 +82,6 @@ public class AuthServiceImpl implements AuthService {
                     : "该账号是消费者账号，请切换到消费者登录");
         }
 
-        return AccountConverter.toSessionDTO(stored);
+        return AccountConverter.toSessionDTO(stored, jwtService.issueToken(stored));
     }
 }

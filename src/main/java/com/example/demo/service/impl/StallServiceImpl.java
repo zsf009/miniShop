@@ -93,9 +93,9 @@ public class StallServiceImpl implements StallService {
     /**
      * 校验 ownerId 合法、账号存在、且角色为老板。
      *
-     * <p>⚠️ 这里只能校验「这个账号是不是老板」，**无法校验「请求者是不是这个账号」** ——
-     * 本期身份完全由前端在路径里传入，服务端不做身份认证。
-     * 改 URL 里的数字就能读写别人的摊位，详见 StallController 类注释。
+     * <p>ownerId 由 Controller 从已验签的 JWT 中取得，**不来自客户端传参**，
+     * 因此「请求者就是这个账号」已由鉴权层保证。这里只负责业务校验：
+     * 账号是否仍存在、角色是否为老板（消费者的 token 不能操作摊位）。
      */
     private void requireOwner(Long ownerId) {
         if (ownerId == null || ownerId <= 0) {

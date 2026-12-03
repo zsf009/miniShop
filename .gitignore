@@ -45,3 +45,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### JVM 崩溃转储（偶发的 JIT 崩溃会在工作目录留下这些文件，不应入库）###
+hs_err_pid*.log
+replay_pid*.log

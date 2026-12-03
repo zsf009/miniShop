@@ -67,6 +67,27 @@
 			<artifactId>flyway-mysql</artifactId>
 		</dependency>
 
+		<!-- JWT 签发与校验。BOM 不托管 jjwt，必须显式写版本。
+		     只用 jjwt 独立库，不引入 Spring Security —— 本期只需要签发 + 校验，
+		     不值得为此引入整条过滤器链与配置体系。 -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.13.0</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.13.0</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.13.0</version>
+			<scope>runtime</scope>
+		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
