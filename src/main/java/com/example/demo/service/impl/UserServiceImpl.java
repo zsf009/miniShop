@@ -1,51 +1,66 @@
 package com.example.demo.service.impl;
 
 import com.example.demo.common.BusinessException;
+import com.example.demo.mapper.UserMapper;
 import com.example.demo.model.converter.UserConverter;
 import com.example.demo.model.dto.UserDTO;
 import com.example.demo.model.entity.User;
 import com.example.demo.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * 用户 Service 实现类。
- * 负责业务逻辑处理。实际项目中会注入 Repository/Mapper 操作数据库。
+ * 唯一的业务逻辑层：参数校验、抛 BusinessException、Entity → DTO 转换都在这里完成。
+ * 数据存取全部经 UserMapper，不再有内存 mock 数据。
  */
 @Service
 public class UserServiceImpl implements UserService {
 
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
+
     /**
-     * 模拟数据源。
-     * 实际项目中替换为 @Autowired UserRepository 或 UserMapper。
+     * 列表查询的条数上限。
+     * 编码规范禁止无界查询，而 GET /api/users 的现有契约是返回裸数组，
+     * 故此处以固定上限兜底。正式分页结构待首个列表类业务需求统一定义。
      */
-    private final List<User> mockDatabase = List.of(
-            new User(1L, "张三", "zhangsan@example.com"),
-            new User(2L, "李四", "lisi@example.com"),
-            new User(3L, "王五", "wangwu@example.com")
-    );
+    private static final int DEFAULT_LIST_LIMIT = 200;
+
+    private final UserMapper userMapper;
+
+    public UserServiceImpl(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
 
     @Override
+    @Transactional(readOnly = true)
     public List<UserDTO> getAllUsers() {
-        // Entity → DTO，不直接暴露数据库实体
-        List<UserDTO> result = new ArrayList<>();
-        for (User user : mockDatabase) {
+        List<User> users = userMapper.selectList(0L, DEFAULT_LIST_LIMIT);
+        // Entity → DTO，不直接暴露数据库实体；无数据时返回空列表而非 null
+        List<UserDTO> result = new ArrayList<>(users.size());
+        for (User user : users) {
             result.add(UserConverter.toDTO(user));
         }
         return result;
     }
 
     @Override
+    @Transactional(readOnly = true)
     public UserDTO getUserById(Long id) {
         if (id == null || id <= 0) {
             throw new BusinessException("用户 ID 不合法");
         }
-        return mockDatabase.stream()
-                .filter(u -> u.getId().equals(id))
-                .findFirst()
-                .map(UserConverter::toDTO)
-                .orElseThrow(() -> new BusinessException(404, "用户不存在: id=" + id));
+        User user = userMapper.selectById(id);
+        if (user == null) {
+            // 入参值只进日志，不进 message——message 会被前端直接展示给用户
+            log.warn("用户不存在, id={}", id);
+            throw new BusinessException(404, "用户不存在");
+        }
+        return UserConverter.toDTO(user);
     }
 }
