@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
  * 服务端不保存会话状态，无需对应接口。
  */
 @RestController
-@RequestMapping("/api/sessions")
+@RequestMapping("/minishop/sessions")
 public class SessionController {
 
     private final AuthService authService;

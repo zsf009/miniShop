@@ -132,7 +132,7 @@ import java.util.List;
  * ============================================================================
  */
 @RestController
-@RequestMapping("/api/stalls")
+@RequestMapping("/minishop/stalls")
 public class StallController {
 
     private final StallService stallService;

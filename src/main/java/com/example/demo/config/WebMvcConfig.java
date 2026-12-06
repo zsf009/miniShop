@@ -19,7 +19,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * ============================================================================
  *
  *   浏览器
- *     │  GET /api/stalls/mine   +  请求头 Authorization: Bearer eyJhbGci...
+ *     │  GET /api/minishop/stalls/mine   +  请求头 Authorization: Bearer eyJhbGci...
  *     ↓
  *   Tomcat（内嵌的 Web 服务器，Spring Boot 自带）
  *     ↓
@@ -143,12 +143,12 @@ public class WebMvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(jwtAuthInterceptor)
                 // 所有 /api 开头的请求都要过鉴权（** 表示匹配任意层级）
-                .addPathPatterns("/api/**")
+                .addPathPatterns("/**")
                 .excludePathPatterns(
                         // 登录接口：此时用户还没有 token，拦了就永远登不上
-                        "/api/sessions",
+                        "/minishop/sessions",
                         // 摊位列表：对消费者公开，且后续需求会改成免登录浏览
-                        "/api/stalls"
+                        "/minishop/stalls"
                 );
     }
 }
