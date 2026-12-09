@@ -2,8 +2,10 @@ package com.example.demo.controller;
 
 import com.example.demo.common.Result;
 import com.example.demo.model.dto.StallDTO;
+import com.example.demo.model.dto.StallDetailsDTO;
 import com.example.demo.model.dto.StallSaveRequest;
 import com.example.demo.security.AccountPrincipal;
+import com.example.demo.service.StallDetailsService;
 import com.example.demo.service.StallService;
 import org.springframework.web.bind.annotation.*;
 
@@ -131,10 +133,12 @@ import java.util.List;
 public class StallController {
 
     private final StallService stallService;
+    private final StallDetailsService stallDetailsService;
 
     /** 构造器注入：Spring 自动把 StallService 的实例传进来 */
-    public StallController(StallService stallService) {
+    public StallController(StallService stallService, StallDetailsService stallDetailsService) {
         this.stallService = stallService;
+        this.stallDetailsService = stallDetailsService;
     }
 
     /**
@@ -189,7 +193,8 @@ public class StallController {
      * @param stallId 摊位 ID，必填
      */
     @GetMapping("/Details")
-    public Result<Object> getMyStallDetails(@RequestAttribute(AccountPrincipal.ATTR) AccountPrincipal me,@RequestParam Long stallId) {
-        return Result.success("1111",null);
+    public Result<StallDetailsDTO> getMyStallDetails(@RequestAttribute(AccountPrincipal.ATTR) AccountPrincipal me, @RequestParam Long stallId) {
+        System.out.println(stallId);
+            return Result.success(stallDetailsService.getMyStallDetails(stallId));
     }
 }

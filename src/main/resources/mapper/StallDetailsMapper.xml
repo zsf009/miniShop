@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  摊位表 SQL。
+  参数一律用 #{}，禁止 ${}；列名到驼峰字段的映射靠全局
+  mybatis.configuration.map-underscore-to-camel-case=true，不写 resultMap。
+-->
+<mapper namespace="com.example.demo.mapper.StallDetailsMapper">
+
+    <sql id="columns">
+        id, stall_id, stall_name, category_id, created_at, updated_at
+    </sql>
+
+    <!-- 排序以 updated_at 为主键、id 为次键：DATETIME(3) 仍可能在同一毫秒内重复，
+         补一个稳定的次级排序键，避免列表顺序在边界情况下抖动 -->
+    <select id="selectAllOrderByUpdatedAtDesc" resultType="com.example.demo.model.entity.StallDetails">
+        SELECT
+        <include refid="columns"/>
+        FROM `dish`
+        ORDER BY updated_at DESC, id DESC
+    </select>
+
+    <select id="selectByOwnerId" resultType="com.example.demo.model.entity.StallDetails">
+        SELECT
+        <include refid="columns"/>
+        FROM `dish`
+        WHERE stall_id = #{stall_id}
+    </select>
+
+    <!-- AS new 是 MySQL 8.0.19+ 的行别名语法，替代已弃用的 VALUES() 函数 -->
+    <insert id="upsert">
+        INSERT INTO `dish` (id, stall_id, stall_name, category_id)
+        VALUES (#{id}, #{stallId}, #{stallName}, #{categoryId}) AS new
+        ON DUPLICATE KEY UPDATE
+        stall_name = new.stall_name,
+        category_id = new.category_id,
+        updated_at = CURRENT_TIMESTAMP(3)
+    </insert>
+
+</mapper>
