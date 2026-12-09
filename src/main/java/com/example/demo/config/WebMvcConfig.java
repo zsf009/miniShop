@@ -145,6 +145,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 // 所有 /api 开头的请求都要过鉴权（** 表示匹配任意层级）
                 .addPathPatterns("/**")
                 .excludePathPatterns(
+//                        "/test/**",
                         // 登录接口：此时用户还没有 token，拦了就永远登不上
                         "/minishop/sessions",
                         // 摊位列表：对消费者公开，且后续需求会改成免登录浏览

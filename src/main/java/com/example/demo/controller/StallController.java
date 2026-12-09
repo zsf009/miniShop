@@ -5,12 +5,7 @@ import com.example.demo.model.dto.StallDTO;
 import com.example.demo.model.dto.StallSaveRequest;
 import com.example.demo.security.AccountPrincipal;
 import com.example.demo.service.StallService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestAttribute;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -183,5 +178,18 @@ public class StallController {
     public Result<StallDTO> saveMyStall(@RequestAttribute(AccountPrincipal.ATTR) AccountPrincipal me,
                                         @RequestBody StallSaveRequest request) {
         return Result.success(stallService.save(me.getAccountId(), request));
+    }
+
+    /**
+     * 查询当前登录老板自己的摊位详情。
+     *
+     * <p>GET /api/stalls/Details?id=123
+     *
+     * @param me 当前登录身份，来自 JwtAuthInterceptor 从 token 解析后放入 request
+     * @param stallId 摊位 ID，必填
+     */
+    @GetMapping("/Details")
+    public Result<Object> getMyStallDetails(@RequestAttribute(AccountPrincipal.ATTR) AccountPrincipal me,@RequestParam Long stallId) {
+        return Result.success("1111",null);
     }
 }
