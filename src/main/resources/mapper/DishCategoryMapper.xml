@@ -22,8 +22,12 @@
         ORDER BY sort_order, id
     </select>
 
-    <sql id="insertColumns">
-        stall_id, name, sort_order, status
-    </sql>
+    <insert id="upsert">
+        INSERT INTO `dish_category` (stall_id, name)
+        VALUES (#{stallId}, #{name}) AS new
+        ON DUPLICATE KEY UPDATE
+        name = new.name,
+        updated_at = CURRENT_TIMESTAMP(3)
+    </insert>
 
 </mapper>
