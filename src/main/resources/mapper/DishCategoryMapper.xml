@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+  菜品分组表 SQL。
+  参数一律用 #{}；列名到驼峰字段的映射靠全局
+  mybatis.configuration.map-underscore-to-camel-case=true，不写 resultMap。
+-->
+<mapper namespace="com.example.demo.mapper.DishCategoryMapper">
+
+    <sql id="columns">
+        id, stall_id, name, sort_order, status, created_at, updated_at
+    </sql>
+
+    <!-- 隐藏分组不返回；排序以 sort_order 为主键、id 为次键保证稳定 -->
+    <select id="selectByStallId" resultType="com.example.demo.model.entity.DishCategory">
+        SELECT
+        <include refid="columns"/>
+        FROM `dish_category`
+        WHERE stall_id = #{stallId} AND status = 1
+        ORDER BY sort_order, id
+    </select>
+
+    <sql id="insertColumns">
+        stall_id, name, sort_order, status
+    </sql>
+
+</mapper>

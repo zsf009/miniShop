@@ -4,13 +4,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * 摊位实体，对应数据库表 `stall`。
- * 字段由 MyBatis 经无参构造 + setter 映射（下划线列名自动转驼峰）。
+ * 菜品实体，对应数据库表 `dish`。
  *
- * <p>记录在老板首次保存摊位信息时创建，故表中存在的摊位信息必然完整
- * （名称与主营业务都非空），消费者列表查询不需要额外的完整性过滤。
+ * <p>字段由 MyBatis 经无参构造 + setter 映射（下划线列名自动转驼峰）。
+ * price 用 BigDecimal 保证金额精度；status：1-上架，0-售完/隐藏。
  */
-public class StallDetails {
+public class Dish {
 
     private Long id;
     private Long stallId;
@@ -19,13 +18,11 @@ public class StallDetails {
     private String description;
     private BigDecimal price;
     private Integer sortOrder;
-    private Boolean status;
+    private Integer status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-
-
-    public StallDetails() {
+    public Dish() {
     }
 
     public Long getId() {
@@ -43,6 +40,7 @@ public class StallDetails {
     public void setStallId(Long stallId) {
         this.stallId = stallId;
     }
+
     public Long getCategoryId() {
         return categoryId;
     }
@@ -51,11 +49,11 @@ public class StallDetails {
         this.categoryId = categoryId;
     }
 
-    public String getStallName() {
+    public String getName() {
         return name;
     }
 
-    public void setStallName(String name) {
+    public void setName(String name) {
         this.name = name;
     }
 
@@ -83,13 +81,14 @@ public class StallDetails {
         this.sortOrder = sortOrder;
     }
 
-    public Boolean getStatus() {
+    public Integer getStatus() {
         return status;
     }
 
-    public void setStatus(Boolean status) {
+    public void setStatus(Integer status) {
         this.status = status;
     }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -105,5 +104,4 @@ public class StallDetails {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
-
 }

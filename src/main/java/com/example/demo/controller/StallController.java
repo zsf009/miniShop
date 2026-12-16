@@ -1,6 +1,7 @@
 package com.example.demo.controller;
 
 import com.example.demo.common.Result;
+import com.example.demo.model.dto.DishCategoryDTO;
 import com.example.demo.model.dto.StallDTO;
 import com.example.demo.model.dto.StallDetailsDTO;
 import com.example.demo.model.dto.StallSaveRequest;
@@ -193,8 +194,7 @@ public class StallController {
      * @param stallId 摊位 ID，必填
      */
     @GetMapping("/Details")
-    public Result<StallDetailsDTO> getMyStallDetails(@RequestAttribute(AccountPrincipal.ATTR) AccountPrincipal me, @RequestParam Long stallId) {
-        System.out.println(stallId);
-            return Result.success(stallDetailsService.getMyStallDetails(stallId));
+    public Result<StallDetailsDTO> getMyStallDetails(@RequestParam Long stallId) {
+        return Result.success(stallDetailsService.getMyStallDetails(stallId));
     }
 }

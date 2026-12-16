@@ -1,110 +1,40 @@
 package com.example.demo.model.dto;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * 摊位详情对外结构，对应前端 types/product.ts 的 StallDetails。
+ *
+ * <p>GET /stalls/Details 的响应体：摊位基本信息 + 分组及其下的菜品。
+ * 前端据此渲染整页，categories 用空数组而非 null（无菜品时也能安全 .map）。
+ */
 public class StallDetailsDTO {
-    private Long id;
-    private Long stallId;
-    private Long categoryId;
-    private String name;
-    private String description;
-    private BigDecimal price;
-    private Integer sortOrder;
-    private Boolean status;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+
+    private StallDTO stall;
+    private List<ProductCategoryDTO> categories = new ArrayList<>();
 
     public StallDetailsDTO() {
     }
 
-    public StallDetailsDTO(Long id, Long stallId, Long categoryId, String name, String description, BigDecimal price, Integer sortOrder, Boolean status, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this.id = id;
-        this.stallId = stallId;
-        this.categoryId = categoryId;
-        this.name = name;
-        this.description = description;
-        this.price = price;
-        this.sortOrder = sortOrder;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-    }
-    public Long getId() {
-        return id;
+    public StallDetailsDTO(StallDTO stall, List<ProductCategoryDTO> categories) {
+        this.stall = stall;
+        this.categories = categories;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public StallDTO getStall() {
+        return stall;
     }
 
-    public Long getStallId() {
-        return stallId;
+    public void setStall(StallDTO stall) {
+        this.stall = stall;
     }
 
-    public void setStallId(Long stallId) {
-        this.stallId = stallId;
-    }
-    public Long getCategoryId() {
-        return categoryId;
+    public List<ProductCategoryDTO> getCategories() {
+        return categories;
     }
 
-    public void setCategoryId(Long categoryId) {
-        this.categoryId = categoryId;
-    }
-
-    public String getStallName() {
-        return name;
-    }
-
-    public void setStallName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
-
-    public Integer getSortOrder() {
-        return sortOrder;
-    }
-
-    public void setSortOrder(Integer sortOrder) {
-        this.sortOrder = sortOrder;
-    }
-
-    public Boolean getStatus() {
-        return status;
-    }
-
-    public void setStatus(Boolean status) {
-        this.status = status;
-    }
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
+    public void setCategories(List<ProductCategoryDTO> categories) {
+        this.categories = categories;
     }
 }

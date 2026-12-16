@@ -4,11 +4,16 @@ import com.example.demo.common.BusinessException;
 import com.example.demo.config.WebMvcConfig;
 import com.example.demo.controller.SessionController;
 import com.example.demo.controller.StallController;
+import com.example.demo.model.dto.ProductCategoryDTO;
+import com.example.demo.model.dto.ProductDTO;
 import com.example.demo.model.dto.SessionDTO;
+import com.example.demo.model.dto.StallDTO;
+import com.example.demo.model.dto.StallDetailsDTO;
 import com.example.demo.security.AccountPrincipal;
 import com.example.demo.security.JwtAuthInterceptor;
 import com.example.demo.security.JwtService;
 import com.example.demo.service.AuthService;
+import com.example.demo.service.StallDetailsService;
 import com.example.demo.service.StallService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +22,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -170,6 +177,9 @@ class DemoApplicationTests {
     private StallService stallService;
 
     @MockitoBean
+    private StallDetailsService stallDetailsService;
+
+    @MockitoBean
     private JwtService jwtService;
 
     /**
@@ -183,7 +193,7 @@ class DemoApplicationTests {
         given(authService.login(any()))
                 .willReturn(new SessionDTO(ACCOUNT_ID, ACCOUNT_BOSS, ROLE_OWNER, ISSUED_TOKEN));
 
-        mockMvc.perform(post("/api/sessions").contentType(JSON).content(IRRELEVANT_BODY))
+        mockMvc.perform(post("/minishop/sessions").contentType(JSON).content(IRRELEVANT_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data.accountId").value(ACCOUNT_ID))
@@ -205,7 +215,7 @@ class DemoApplicationTests {
         given(authService.login(any()))
                 .willThrow(new BusinessException("账号或密码错误"));
 
-        mockMvc.perform(post("/api/sessions").contentType(JSON).content(IRRELEVANT_BODY))
+        mockMvc.perform(post("/minishop/sessions").contentType(JSON).content(IRRELEVANT_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(400))
                 .andExpect(jsonPath("$.message").value("账号或密码错误"));
@@ -220,7 +230,7 @@ class DemoApplicationTests {
     void listStalls_isPublicAndReturnsEmptyArray() throws Exception {
         given(stallService.listAll()).willReturn(List.of());
 
-        mockMvc.perform(get("/api/stalls"))
+        mockMvc.perform(get("/minishop/stalls"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").isArray())
@@ -243,7 +253,7 @@ class DemoApplicationTests {
                 .willReturn(new AccountPrincipal(ACCOUNT_ID, ACCOUNT_BOSS, ROLE_OWNER));
         given(stallService.getByOwnerId(ACCOUNT_ID)).willReturn(null);
 
-        mockMvc.perform(get("/api/stalls/mine").header("Authorization", BEARER_HEADER))
+        mockMvc.perform(get("/minishop/stalls/mine").header("Authorization", BEARER_HEADER))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").doesNotExist());
@@ -256,7 +266,7 @@ class DemoApplicationTests {
      */
     @Test
     void getMyStall_withoutTokenMappedTo401() throws Exception {
-        mockMvc.perform(get("/api/stalls/mine"))
+        mockMvc.perform(get("/minishop/stalls/mine"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(401))
                 .andExpect(jsonPath("$.message").value("请先登录"));
@@ -276,7 +286,7 @@ class DemoApplicationTests {
         given(jwtService.parseToken(RAW_TOKEN))
                 .willThrow(new BusinessException(401, "登录已过期，请重新登录"));
 
-        mockMvc.perform(put("/api/stalls/mine")
+        mockMvc.perform(put("/minishop/stalls/mine")
                         .header("Authorization", BEARER_HEADER)
                         .contentType(JSON)
                         .content(IRRELEVANT_BODY))
@@ -293,7 +303,7 @@ class DemoApplicationTests {
      */
     @Test
     void getSessions_methodNotSupportedMappedTo405() throws Exception {
-        mockMvc.perform(get("/api/sessions"))
+        mockMvc.perform(get("/minishop/sessions"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(405));
     }
@@ -309,9 +319,70 @@ class DemoApplicationTests {
         given(jwtService.parseToken(RAW_TOKEN))
                 .willReturn(new AccountPrincipal(ACCOUNT_ID, ACCOUNT_BOSS, ROLE_OWNER));
 
-        mockMvc.perform(get("/api/not-exist").header("Authorization", BEARER_HEADER))
+        mockMvc.perform(get("/minishop/not-exist").header("Authorization", BEARER_HEADER))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(404));
+    }
+
+    // ---------- 摊位详情（菜单查询）----------
+
+    private static final long STALL_ID = 1L;
+
+    /** 构造一份嵌套的摊位详情：一个分组下两个菜品（一个售完），price 为两位小数字符串 */
+    private StallDetailsDTO sampleMenu() {
+        StallDTO stall = new StallDTO(STALL_ID, ACCOUNT_ID, "老张煎饼", "煎饼果子", LocalDateTime.now());
+        ProductDTO available = new ProductDTO(11L, STALL_ID, 21L, "煎饼", "8.00", true);
+        ProductDTO soldOut = new ProductDTO(12L, STALL_ID, 21L, "加蛋", "2.50", false);
+        ProductCategoryDTO category = new ProductCategoryDTO(21L, STALL_ID, "热销", 1, List.of(available, soldOut));
+        return new StallDetailsDTO(stall, List.of(category));
+    }
+
+    /**
+     * 菜单查询成功：返回嵌套结构，price 是字符串 "8.00"，售完菜 available=false。
+     *
+     * <p>带 token 是为了让请求穿过鉴权拦截器（Details 不在白名单）。
+     */
+    @Test
+    void getStallDetails_returnsNestedMenu() throws Exception {
+        given(jwtService.parseToken(RAW_TOKEN))
+                .willReturn(new AccountPrincipal(ACCOUNT_ID, ACCOUNT_BOSS, ROLE_OWNER));
+        given(stallDetailsService.getMyStallDetails(STALL_ID)).willReturn(sampleMenu());
+
+        mockMvc.perform(get("/minishop/stalls/Details")
+                        .param("stallId", String.valueOf(STALL_ID))
+                        .header("Authorization", BEARER_HEADER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.stall.stallName").value("老张煎饼"))
+                .andExpect(jsonPath("$.data.categories[0].name").value("热销"))
+                .andExpect(jsonPath("$.data.categories[0].sort").value(1))
+                .andExpect(jsonPath("$.data.categories[0].products[0].price").value("8.00"))
+                .andExpect(jsonPath("$.data.categories[0].products[0].available").value(true))
+                .andExpect(jsonPath("$.data.categories[0].products[1].available").value(false));
+    }
+
+    /** 摊位不存在：业务 code=404，message 来自 Service 抛出的 BusinessException */
+    @Test
+    void getStallDetails_notFoundMappedTo404() throws Exception {
+        given(jwtService.parseToken(RAW_TOKEN))
+                .willReturn(new AccountPrincipal(ACCOUNT_ID, ACCOUNT_BOSS, ROLE_OWNER));
+        given(stallDetailsService.getMyStallDetails(STALL_ID))
+                .willThrow(new BusinessException(404, "摊位不存在"));
+
+        mockMvc.perform(get("/minishop/stalls/Details")
+                        .param("stallId", String.valueOf(STALL_ID))
+                        .header("Authorization", BEARER_HEADER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(404))
+                .andExpect(jsonPath("$.message").value("摊位不存在"));
+    }
+
+    /** 菜单查询需要登录：不带 token 返回 401 */
+    @Test
+    void getStallDetails_withoutTokenMappedTo401() throws Exception {
+        mockMvc.perform(get("/minishop/stalls/Details").param("stallId", String.valueOf(STALL_ID)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(401));
     }
 }
 

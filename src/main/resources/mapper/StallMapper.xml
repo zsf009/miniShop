@@ -22,6 +22,13 @@
         ORDER BY updated_at DESC, id DESC
     </select>
 
+    <select id="selectById" resultType="com.example.demo.model.entity.Stall">
+        SELECT
+        <include refid="columns"/>
+        FROM `stall`
+        WHERE id = #{id}
+    </select>
+
     <select id="selectByOwnerId" resultType="com.example.demo.model.entity.Stall">
         SELECT
         <include refid="columns"/>

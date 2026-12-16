@@ -25,6 +25,14 @@ public interface StallMapper {
     List<Stall> selectAllOrderByUpdatedAtDesc();
 
     /**
+     * 按摊位主键 ID 查询，用于摊位详情（菜单查询）时校验摊位是否存在并取基本信息。
+     *
+     * @param id 摊位 ID
+     * @return 摊位实体，不存在时返回 null
+     */
+    Stall selectById(@Param("id") Long id);
+
+    /**
      * 按摊主账号 ID 查询，owner_id 有唯一索引故最多一条。
      *
      * @param ownerId 摊主的账号 ID
